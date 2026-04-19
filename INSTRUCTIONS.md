@@ -51,7 +51,7 @@ The device will handle decompression tracking, gas management, and real-time div
 
 | Component | Decision | Status | Notes |
 |---|---|---|---|
-| Microcontroller | TBD | 🔲 Undecided | |
+| Microcontroller | ESP32-S3 | ✅ Decided | Dual application cores, native BT 5.0 + WiFi, esp-rs + embassy Rust support. See `docs/decisions/mcu-selection.md` |
 | Pressure sensor | TBD | 🔲 Undecided | Needs depth accuracy to ±0.1m; consider MS5837 or similar |
 | Display | TBD | 🔲 Undecided | Sunlight readability critical; consider transflective or e-ink; must be readable in low visibility |
 | Battery | TBD | 🔲 Undecided | LiPo; target minimum 10hr dive + surface time |
@@ -96,6 +96,7 @@ The device will handle decompression tracking, gas management, and real-time div
 - Sensor drivers must be written against **trait abstractions**, not concrete hardware, to enable simulation and unit testing
 - Use **typestate patterns** where appropriate (e.g. dive states: `Surface`, `Descending`, `AtDepth`, `Ascending`, `Deco`) to make invalid transitions a compile error
 - All timing-critical sections must be documented with worst-case execution time estimates
+- **Deco calculation is pinned exclusively to Core 1.** No other tasks or ISRs may be assigned to Core 1. All other work (BT stack, display driver, sensor polling) runs on Core 0. This is a safety-relevant constraint — see `SAFETY_LOG.md` and `docs/decisions/mcu-selection.md`.
 
 ### Decompression Algorithm
 > 🔲 **Decision pending.** Document chosen algorithm here once confirmed.
@@ -170,14 +171,13 @@ The algorithm implementation must:
 
 | # | Question | Priority | Notes |
 |---|---|---|---|
-| 1 | Microcontroller selection | High | Drives everything else |
-| 2 | Decompression algorithm choice | High | Bühlmann ZHL-16C recommended starting point |
-| 3 | Display type | Medium | Transflective TFT vs e-ink vs OLED |
-| 4 | RTOS vs bare-metal | Medium | Depends on task complexity |
-| 5 | Pressure sensor model | High | Core sensor — choose early |
-| 6 | Depth rating target | Medium | Affects housing design significantly |
-| 7 | Wrist strap / mounting approach | Low | Ergonomics and comfort |
-| 8 | Dive log storage medium | Medium | SPI flash? SD card? |
+| 1 | Decompression algorithm choice | High | Bühlmann ZHL-16C recommended starting point |
+| 2 | Display type | Medium | Transflective TFT vs e-ink vs OLED |
+| 3 | RTOS vs bare-metal | Medium | Depends on task complexity |
+| 4 | Pressure sensor model | High | Core sensor — choose early |
+| 5 | Depth rating target | Medium | Affects housing design significantly |
+| 6 | Wrist strap / mounting approach | Low | Ergonomics and comfort |
+| 7 | Dive log storage medium | Medium | SPI flash? SD card? |
 
 ---
 
