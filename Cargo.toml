@@ -1,0 +1,3 @@
+[workspace]
+members = ["deco"]
+resolver = "2"

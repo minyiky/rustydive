@@ -1,0 +1,22 @@
+[package]
+name = "rustydive-deco"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = []
+std = []
+
+[dependencies]
+libm = "0.2"
+heapless = "0.8"
+
+[dev-dependencies]
+approx = "0.5"
+mockall = "0.13"
+rstest = "0.23"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1

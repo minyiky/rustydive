@@ -1,0 +1,6 @@
+[package]
+name = "rustydive-firmware"
+version = "0.1.0"
+edition = "2021"
+
+# TODO: configure no_std target once MCU is decided
