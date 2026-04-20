@@ -64,6 +64,17 @@ impl<C: CeilingCalculator, L: TissueLoader, G: GradientFactorCalculator> DecoPla
         let mut next_stop_m = floorf(cur_depth_m / STOP_INTERVAL_M) * STOP_INTERVAL_M;
         let mut p_cur = p_amb;
 
+        // If the current depth is not on the 3 m grid, snap to it first using
+        // the generic load_ascent so the Schreiner equation uses the correct dt.
+        let p_grid = depth_to_p_amb(next_stop_m);
+        if p_cur > p_grid {
+            let dist_m = bar_delta_to_metres(p_cur - p_grid);
+            local_tissues =
+                self.loader
+                    .load_ascent(local_tissues, gas, p_cur, p_grid, dist_m / 10.0);
+            p_cur = p_grid;
+        }
+
         loop {
             let target_m = next_stop_m - STOP_INTERVAL_M;
             if target_m <= 0.0 {

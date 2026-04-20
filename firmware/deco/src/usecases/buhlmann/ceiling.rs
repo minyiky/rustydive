@@ -30,8 +30,14 @@ impl CeilingCalculator for BuhlmannCeiling {
 fn compartment_ceiling(tissue: &TissueState, compartment_index: usize, gf: f32) -> f32 {
     let compartment = ZHL16C[compartment_index];
     let p_total = tissue.p_n2 + tissue.p_he;
-    let mixed_a = (compartment.a_n2 * tissue.p_n2 + compartment.a_he * tissue.p_he) / p_total;
-    let mixed_b = (compartment.b_n2 * tissue.p_n2 + compartment.b_he * tissue.p_he) / p_total;
+    let (mixed_a, mixed_b) = if p_total == 0.0 {
+        (compartment.a_n2, compartment.b_n2)
+    } else {
+        (
+            (compartment.a_n2 * tissue.p_n2 + compartment.a_he * tissue.p_he) / p_total,
+            (compartment.b_n2 * tissue.p_n2 + compartment.b_he * tissue.p_he) / p_total,
+        )
+    };
     (p_total - mixed_a * gf) / (gf / mixed_b + 1.0 - gf)
 }
 
