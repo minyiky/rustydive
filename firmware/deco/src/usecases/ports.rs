@@ -44,53 +44,24 @@ pub trait TissueLoader {
         dt_minutes: f32,
     ) -> [TissueState; 16];
 
-    /// Returns updated tissue states after ascending/descending from `p_start` to
-    /// `p_end` over `dt_minutes` breathing `gas`.
-    ///
-    /// # Arguments
-    /// * `tissues` - current state of all 16 compartments
-    /// * `gas` - gas being breathed
-    /// * `p_start` - ambient pressure at segment start (bar)
-    /// * `p_end` - ambient pressure at segment end (bar)
-    /// * `dt_minutes` - duration of the segment in minutes
     /// Optimised 1-second tissue update. Implementations may override this with
     /// pre-computed decay factors to eliminate `expf` calls from the hot path.
-    fn load_1s(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_1s(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         self.load(tissues, gas, p_amb, 1.0 / 60.0)
     }
 
     /// Optimised 1-minute tissue update for coarse deco stop stepping.
-    fn load_1min(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_1min(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         self.load(tissues, gas, p_amb, 1.0)
     }
 
     /// Optimised 2-minute tissue update for coarse deco stop stepping.
-    fn load_2min(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_2min(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         self.load(tissues, gas, p_amb, 2.0)
     }
 
     /// Optimised 10-second tissue update for deco stop increments.
-    fn load_10s(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_10s(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         self.load(tissues, gas, p_amb, 10.0 / 60.0)
     }
 
@@ -105,6 +76,15 @@ pub trait TissueLoader {
         self.load_ascent(tissues, gas, p_start, p_end, 0.3)
     }
 
+    /// Returns updated tissue states after ascending/descending from `p_start` to
+    /// `p_end` over `dt_minutes` breathing `gas`.
+    ///
+    /// # Arguments
+    /// * `tissues` - current state of all 16 compartments
+    /// * `gas` - gas being breathed
+    /// * `p_start` - ambient pressure at segment start (bar)
+    /// * `p_end` - ambient pressure at segment end (bar)
+    /// * `dt_minutes` - duration of the segment in minutes
     fn load_ascent(
         &self,
         tissues: [TissueState; 16],

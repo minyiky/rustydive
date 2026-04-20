@@ -20,7 +20,10 @@ impl DecoStop {
     /// * `depth_m` - stop depth in metres
     /// * `time_seconds` - required stop time in seconds
     pub fn new(depth_m: f32, time_seconds: u32) -> Self {
-        Self { depth_m, time_seconds }
+        Self {
+            depth_m,
+            time_seconds,
+        }
     }
 }
 

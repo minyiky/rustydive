@@ -392,6 +392,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustydive-firmware"
+version = "0.1.0"
+dependencies = [
+ "rustydive-deco",
+]
+
+[[package]]
+name = "rustydive-sim"
+version = "0.1.0"
+dependencies = [
+ "rustydive-deco",
+]
+
+[[package]]
 name = "semver"
 version = "1.0.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"

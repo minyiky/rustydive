@@ -11,12 +11,9 @@
 use libm::{floorf, roundf};
 
 use crate::entities::{
-    bar_delta_to_metres, depth_to_p_amb, DecoSchedule, DecoStop, Gas, TissueState,
-    ASCENT_RATE_M_PER_MIN, P_SURFACE,
+    bar_delta_to_metres, depth_to_p_amb, DecoSchedule, DecoStop, Gas, TissueState, P_SURFACE,
 };
-use crate::usecases::{
-    CeilingCalculator, DecoPlanner, GradientFactorCalculator, TissueLoader,
-};
+use crate::usecases::{CeilingCalculator, DecoPlanner, GradientFactorCalculator, TissueLoader};
 
 /// Stop interval: deepest stop rounded up to the nearest 3 m increment.
 const STOP_INTERVAL_M: f32 = 3.0;
@@ -44,8 +41,8 @@ impl<C, L, G> BuhlmannDeco<C, L, G> {
     }
 }
 
-impl<C: CeilingCalculator, L: TissueLoader, G: GradientFactorCalculator>
-    DecoPlanner for BuhlmannDeco<C, L, G>
+impl<C: CeilingCalculator, L: TissueLoader, G: GradientFactorCalculator> DecoPlanner
+    for BuhlmannDeco<C, L, G>
 {
     fn ceiling(&self, tissues: &[TissueState; 16], p_amb: f32) -> f32 {
         self.ceiling.ceiling(tissues, self.gf_calc.gf(p_amb))
@@ -67,13 +64,26 @@ impl<C: CeilingCalculator, L: TissueLoader, G: GradientFactorCalculator>
         let mut next_stop_m = floorf(cur_depth_m / STOP_INTERVAL_M) * STOP_INTERVAL_M;
         let mut p_cur = p_amb;
 
+        // If the current depth is not on the 3 m grid, snap to it first using
+        // the generic load_ascent so the Schreiner equation uses the correct dt.
+        let p_grid = depth_to_p_amb(next_stop_m);
+        if p_cur > p_grid {
+            let dist_m = bar_delta_to_metres(p_cur - p_grid);
+            local_tissues =
+                self.loader
+                    .load_ascent(local_tissues, gas, p_cur, p_grid, dist_m / 10.0);
+            p_cur = p_grid;
+        }
+
         loop {
             let target_m = next_stop_m - STOP_INTERVAL_M;
             if target_m <= 0.0 {
                 break;
             }
             let p_target = depth_to_p_amb(target_m);
-            let trial = self.loader.load_ascent_3m(local_tissues, gas, p_cur, p_target);
+            let trial = self
+                .loader
+                .load_ascent_3m(local_tissues, gas, p_cur, p_target);
             let raw_ceiling = self.ceiling.ceiling(&trial, self.gf_calc.gf_low());
 
             if raw_ceiling > p_target {
@@ -90,9 +100,11 @@ impl<C: CeilingCalculator, L: TissueLoader, G: GradientFactorCalculator>
             // inside the interval (target − 3 m, target]).  This mirrors OSTC4's logic
             // which uses `gStop ≥ gPressure` after rounding the ceiling to the nearest
             // 3 m stop increment.
-            let p_one_shallower = depth_to_p_amb(
-                if target_m > STOP_INTERVAL_M { target_m - STOP_INTERVAL_M } else { 0.0 },
-            );
+            let p_one_shallower = depth_to_p_amb(if target_m > STOP_INTERVAL_M {
+                target_m - STOP_INTERVAL_M
+            } else {
+                0.0
+            });
             if raw_ceiling > p_one_shallower {
                 break;
             }
@@ -117,7 +129,9 @@ impl<C: CeilingCalculator, L: TissueLoader, G: GradientFactorCalculator>
             macro_rules! step_until_close {
                 ($load:ident, $secs:expr) => {
                     loop {
-                        if stop_seconds + $secs >= MAX_STOP_SECONDS { break; }
+                        if stop_seconds + $secs >= MAX_STOP_SECONDS {
+                            break;
+                        }
                         let test = self.loader.$load(local_tissues, gas, p_cur);
                         let trial = self.loader.load_ascent_3m(test, gas, p_cur, p_next_stop);
                         if self.ceiling.ceiling(&trial, gf) <= p_next_stop {
@@ -134,7 +148,9 @@ impl<C: CeilingCalculator, L: TissueLoader, G: GradientFactorCalculator>
 
             // Fine 10-second steps to the exact ascent point.
             loop {
-                let trial = self.loader.load_ascent_3m(local_tissues, gas, p_cur, p_next_stop);
+                let trial = self
+                    .loader
+                    .load_ascent_3m(local_tissues, gas, p_cur, p_next_stop);
                 if self.ceiling.ceiling(&trial, gf) <= p_next_stop {
                     local_tissues = trial;
                     break;
@@ -209,9 +225,7 @@ mod tests {
             }
         }
 
-        fn planner(
-            ceiling_value: f32,
-        ) -> BuhlmannDeco<ConstCeiling, IdentityLoader, GfCalculator> {
+        fn planner(ceiling_value: f32) -> BuhlmannDeco<ConstCeiling, IdentityLoader, GfCalculator> {
             BuhlmannDeco::new(
                 ConstCeiling {
                     value: ceiling_value,
@@ -265,8 +279,7 @@ mod tests {
 
         fn planner_with(
             config: &DiveConfig,
-        ) -> BuhlmannDeco<BuhlmannCeiling, BuhlmannTissueLoader, GfCalculator>
-        {
+        ) -> BuhlmannDeco<BuhlmannCeiling, BuhlmannTissueLoader, GfCalculator> {
             BuhlmannDeco::new(
                 BuhlmannCeiling,
                 BuhlmannTissueLoader,
@@ -348,8 +361,7 @@ mod tests {
 
         fn planner_with(
             config: &DiveConfig,
-        ) -> BuhlmannDeco<BuhlmannCeiling, BuhlmannTissueLoader, GfCalculator>
-        {
+        ) -> BuhlmannDeco<BuhlmannCeiling, BuhlmannTissueLoader, GfCalculator> {
             BuhlmannDeco::new(
                 BuhlmannCeiling,
                 BuhlmannTissueLoader,

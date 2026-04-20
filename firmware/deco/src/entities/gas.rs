@@ -18,14 +18,20 @@ pub struct Gas {
 
 impl Gas {
     /// Standard air: 20.98% O2, 79.02% N2, 0% He.
-    pub const AIR: Gas = Gas { f_n2: 0.7902, f_he: 0.0 };
+    pub const AIR: Gas = Gas {
+        f_n2: 0.7902,
+        f_he: 0.0,
+    };
 
     /// Creates a nitrox gas (O2/N2 blend, no helium).
     ///
     /// # Arguments
     /// * `f_o2` - oxygen fraction (e.g. `0.32` for EAN32)
     pub fn nitrox(f_o2: f32) -> Gas {
-        Gas { f_n2: 1.0 - f_o2, f_he: 0.0 }
+        Gas {
+            f_n2: 1.0 - f_o2,
+            f_he: 0.0,
+        }
     }
 
     /// Creates a trimix gas (O2/He/N2 blend).
@@ -34,7 +40,10 @@ impl Gas {
     /// * `f_o2` - oxygen fraction
     /// * `f_he` - helium fraction
     pub fn trimix(f_o2: f32, f_he: f32) -> Gas {
-        Gas { f_n2: 1.0 - f_o2 - f_he, f_he }
+        Gas {
+            f_n2: 1.0 - f_o2 - f_he,
+            f_he,
+        }
     }
 
     /// Alveolar partial pressure of nitrogen at a given ambient pressure.
@@ -118,8 +127,7 @@ mod tests {
         let ratio = Gas::AIR.p_alv_n2(p_30m) / Gas::AIR.p_alv_n2(p_surface);
 
         // Assert
-        let expected_ratio =
-            (p_30m - WATER_VAPOUR_PRESSURE) / (p_surface - WATER_VAPOUR_PRESSURE);
+        let expected_ratio = (p_30m - WATER_VAPOUR_PRESSURE) / (p_surface - WATER_VAPOUR_PRESSURE);
         assert_relative_eq!(ratio, expected_ratio, epsilon = EPS);
     }
 }

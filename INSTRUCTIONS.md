@@ -82,11 +82,10 @@ The device will handle decompression tracking, gas management, and real-time div
 ```
 /
 ├── firmware/          # Rust embedded firmware (no_std)
-│   ├── src/
-│   │   ├── TBD
-│   └── Cargo.toml
-├── hardware/          # Schematics and PCB files
+│   ├── deco/          # Decompression domain library (entities + use cases)
+│   └── src/           # HAL implementations and hardware wiring (TBD)
 ├── sim/               # Host-side simulation / testing harness (std Rust)
+├── hardware/          # Schematics and PCB files
 ├── docs/              # Design documents, algorithm references, decisions
 └── INSTRUCTIONS.md    # This file
 ```
