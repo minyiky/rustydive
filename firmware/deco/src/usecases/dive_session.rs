@@ -51,7 +51,12 @@ where
         ndl_calc: N,
         deco_planner: D,
     ) -> Self {
-        Self { tissues, loader, ndl_calc, deco_planner }
+        Self {
+            tissues,
+            loader,
+            ndl_calc,
+            deco_planner,
+        }
     }
 
     /// Advances the dive by one time step.
@@ -171,9 +176,7 @@ mod tests {
         // Arrange
         let updated = core::array::from_fn(|_| TissueState::new(0.80, 0.0));
         let mut loader = MockLoader::new();
-        loader.expect_load()
-            .once()
-            .return_const(updated);
+        loader.expect_load().once().return_const(updated);
 
         let mut session = make_session(loader, MockNdl::new(), MockDeco::new());
 
@@ -188,9 +191,7 @@ mod tests {
     fn ceiling_delegates_to_deco_planner() {
         // Arrange
         let mut deco_mock = MockDeco::new();
-        deco_mock.expect_ceiling()
-            .once()
-            .return_const(2.5_f32);
+        deco_mock.expect_ceiling().once().return_const(2.5_f32);
 
         let session = make_session(MockLoader::new(), MockNdl::new(), deco_mock);
 
@@ -205,7 +206,8 @@ mod tests {
     fn status_delegates_to_ndl_calculator() {
         // Arrange
         let mut ndl_mock = MockNdl::new();
-        ndl_mock.expect_ndl()
+        ndl_mock
+            .expect_ndl()
             .once()
             .return_const(DiveStatus::Ndl(30));
 
@@ -222,13 +224,11 @@ mod tests {
     fn deco_schedule_delegates_to_deco_planner() {
         // Arrange
         let mut deco_mock = MockDeco::new();
-        deco_mock.expect_plan()
-            .once()
-            .return_once(|_, _, _| {
-                let mut s = DecoSchedule::empty();
-                s.stops.push(DecoStop::new(6.0, 180)).ok();
-                s
-            });
+        deco_mock.expect_plan().once().return_once(|_, _, _| {
+            let mut s = DecoSchedule::empty();
+            s.stops.push(DecoStop::new(6.0, 180)).ok();
+            s
+        });
 
         let mut session = make_session(MockLoader::new(), MockNdl::new(), deco_mock);
 

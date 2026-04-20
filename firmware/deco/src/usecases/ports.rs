@@ -53,44 +53,25 @@ pub trait TissueLoader {
     /// * `p_start` - ambient pressure at segment start (bar)
     /// * `p_end` - ambient pressure at segment end (bar)
     /// * `dt_minutes` - duration of the segment in minutes
+    ///
     /// Optimised 1-second tissue update. Implementations may override this with
     /// pre-computed decay factors to eliminate `expf` calls from the hot path.
-    fn load_1s(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_1s(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         self.load(tissues, gas, p_amb, 1.0 / 60.0)
     }
 
     /// Optimised 1-minute tissue update for coarse deco stop stepping.
-    fn load_1min(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_1min(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         self.load(tissues, gas, p_amb, 1.0)
     }
 
     /// Optimised 2-minute tissue update for coarse deco stop stepping.
-    fn load_2min(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_2min(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         self.load(tissues, gas, p_amb, 2.0)
     }
 
     /// Optimised 10-second tissue update for deco stop increments.
-    fn load_10s(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_10s(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         self.load(tissues, gas, p_amb, 10.0 / 60.0)
     }
 

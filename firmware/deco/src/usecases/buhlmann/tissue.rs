@@ -41,12 +41,7 @@ impl TissueLoader for BuhlmannTissueLoader {
     ///
     /// Equivalent to `load(tissues, gas, p_amb, 1.0 / 60.0)` but replaces all
     /// 32 `expf` calls with table lookups. Use this in the real-time sensor loop.
-    fn load_1s(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_1s(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         let p_alv_n2 = gas.p_alv_n2(p_amb);
         let p_alv_he = gas.p_alv_he(p_amb);
         core::array::from_fn(|i| {
@@ -57,12 +52,7 @@ impl TissueLoader for BuhlmannTissueLoader {
         })
     }
 
-    fn load_1min(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_1min(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         let p_alv_n2 = gas.p_alv_n2(p_amb);
         let p_alv_he = gas.p_alv_he(p_amb);
         core::array::from_fn(|i| {
@@ -73,12 +63,7 @@ impl TissueLoader for BuhlmannTissueLoader {
         })
     }
 
-    fn load_2min(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_2min(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         let p_alv_n2 = gas.p_alv_n2(p_amb);
         let p_alv_he = gas.p_alv_he(p_amb);
         core::array::from_fn(|i| {
@@ -89,12 +74,7 @@ impl TissueLoader for BuhlmannTissueLoader {
         })
     }
 
-    fn load_10s(
-        &self,
-        tissues: [TissueState; 16],
-        gas: &Gas,
-        p_amb: f32,
-    ) -> [TissueState; 16] {
+    fn load_10s(&self, tissues: [TissueState; 16], gas: &Gas, p_amb: f32) -> [TissueState; 16] {
         let p_alv_n2 = gas.p_alv_n2(p_amb);
         let p_alv_he = gas.p_alv_he(p_amb);
         core::array::from_fn(|i| {
@@ -120,8 +100,22 @@ impl TissueLoader for BuhlmannTissueLoader {
         let r_he = (p_he_end - p_he_start) / 0.3;
         core::array::from_fn(|i| {
             TissueState::new(
-                schreiner_precomputed(tissues[i].p_n2, p_n2_start, r_n2, K_N2[i], 0.3, EXP_3M_ASCENT_N2[i]),
-                schreiner_precomputed(tissues[i].p_he, p_he_start, r_he, K_HE[i], 0.3, EXP_3M_ASCENT_HE[i]),
+                schreiner_precomputed(
+                    tissues[i].p_n2,
+                    p_n2_start,
+                    r_n2,
+                    K_N2[i],
+                    0.3,
+                    EXP_3M_ASCENT_N2[i],
+                ),
+                schreiner_precomputed(
+                    tissues[i].p_he,
+                    p_he_start,
+                    r_he,
+                    K_HE[i],
+                    0.3,
+                    EXP_3M_ASCENT_HE[i],
+                ),
             )
         })
     }
@@ -191,7 +185,14 @@ pub(super) fn schreiner(p_tissue: f32, p_alv_start: f32, r: f32, k: f32, t: f32)
 }
 
 /// Schreiner with a pre-computed `exp(-k * t)` value to avoid `expf` at runtime.
-fn schreiner_precomputed(p_tissue: f32, p_alv_start: f32, r: f32, k: f32, t: f32, exp_kt: f32) -> f32 {
+fn schreiner_precomputed(
+    p_tissue: f32,
+    p_alv_start: f32,
+    r: f32,
+    k: f32,
+    t: f32,
+    exp_kt: f32,
+) -> f32 {
     p_alv_start + r * (t - 1.0 / k) - (p_alv_start - p_tissue - r / k) * exp_kt
 }
 
