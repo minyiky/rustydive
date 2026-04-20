@@ -4,4 +4,4 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-rustydive-deco = { path = "../deco", features = ["std"] }
+rustydive-deco = { path = "../firmware/deco", features = ["std"] }
